@@ -1,5 +1,5 @@
 {
-  "ts": "2026-11-28T23:20:49Z",
+  "ts": "2026-11-28T23:30:49Z",
   "worker": "eonbrain",
   "accounts": [
     {
@@ -32,8 +32,11 @@
     {
       "id": "b393c864d826b59f2da257efea416a31",
       "name": "Best Shade",
-      "subdomain": "",
-      "state": "no-subdomain"
+      "subdomain": "best-shade",
+      "lane": "https://eonbrain.best-shade.workers.dev",
+      "state": "live",
+      "http": 200,
+      "deployed": false
     },
     {
       "id": "a57169c35f0e240daee591c3bd2d1efd",
@@ -181,7 +184,7 @@
     }
   ],
   "total": 20,
-  "live": 19,
+  "live": 20,
   "healed": 0,
-  "dead": 1
+  "dead": 0
 }
