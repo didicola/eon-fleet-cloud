@@ -1,5 +1,5 @@
 {
-  "ts": "2026-12-02T08:00:56Z",
+  "ts": "2026-12-02T08:10:55Z",
   "worker": "eonbrain",
   "accounts": [
     {
@@ -104,8 +104,11 @@
     {
       "id": "6778045221c707fb2f32a382b55bf9ee",
       "name": "Childlike Glade",
-      "subdomain": "",
-      "state": "no-subdomain"
+      "subdomain": "childlike-glade",
+      "lane": "https://eonbrain.childlike-glade.workers.dev",
+      "state": "live",
+      "http": 200,
+      "deployed": false
     },
     {
       "id": "3f67c0f504835155c21ffb0ee6d5dfff",
@@ -181,7 +184,7 @@
     }
   ],
   "total": 20,
-  "live": 19,
+  "live": 20,
   "healed": 0,
-  "dead": 1
+  "dead": 0
 }
