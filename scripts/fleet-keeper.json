@@ -1,5 +1,5 @@
 {
-  "ts": "2026-12-05T08:00:50Z",
+  "ts": "2026-12-05T08:10:52Z",
   "worker": "eonbrain",
   "accounts": [
     {
@@ -41,8 +41,11 @@
     {
       "id": "a57169c35f0e240daee591c3bd2d1efd",
       "name": "Blushing Screwdriver",
-      "subdomain": "",
-      "state": "no-subdomain"
+      "subdomain": "blushing-screwdriver",
+      "lane": "https://eonbrain.blushing-screwdriver.workers.dev",
+      "state": "live",
+      "http": 200,
+      "deployed": false
     },
     {
       "id": "f3f5efc024754125bc31e403b6e705ac",
@@ -56,20 +59,29 @@
     {
       "id": "11d4971104bfeefe602b6ffa7dbd5508",
       "name": "Bow Tellurium",
-      "subdomain": "",
-      "state": "no-subdomain"
+      "subdomain": "bow-tellurium",
+      "lane": "https://eonbrain.bow-tellurium.workers.dev",
+      "state": "live",
+      "http": 200,
+      "deployed": false
     },
     {
       "id": "bd326b91a55b85b8c96a0e3bd48ff6cb",
       "name": "Bramble Daffodil",
-      "subdomain": "",
-      "state": "no-subdomain"
+      "subdomain": "bramble-daffodil",
+      "lane": "https://eonbrain.bramble-daffodil.workers.dev",
+      "state": "live",
+      "http": 200,
+      "deployed": false
     },
     {
       "id": "b0a17bfba82111c504da44770e8f57d6",
       "name": "Bygone Channel",
-      "subdomain": "",
-      "state": "no-subdomain"
+      "subdomain": "bygone-channel",
+      "lane": "https://eonbrain.bygone-channel.workers.dev",
+      "state": "live",
+      "http": 200,
+      "deployed": false
     },
     {
       "id": "95ffc2f29527fc9981e978ffb35bbdeb",
@@ -172,7 +184,7 @@
     }
   ],
   "total": 20,
-  "live": 16,
+  "live": 20,
   "healed": 0,
-  "dead": 4
+  "dead": 0
 }
