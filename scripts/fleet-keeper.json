@@ -1,5 +1,5 @@
 {
-  "ts": "2026-12-16T16:50:56Z",
+  "ts": "2026-12-16T17:01:01Z",
   "worker": "eonbrain",
   "accounts": [
     {
@@ -52,10 +52,9 @@
       "name": "Boiling Bison",
       "subdomain": "boiling-bison",
       "lane": "https://eonbrain.boiling-bison.workers.dev",
-      "state": "healed",
+      "state": "live",
       "http": 200,
-      "deployed": true,
-      "detail": "deployed"
+      "deployed": false
     },
     {
       "id": "11d4971104bfeefe602b6ffa7dbd5508",
@@ -185,7 +184,7 @@
     }
   ],
   "total": 20,
-  "live": 19,
-  "healed": 1,
+  "live": 20,
+  "healed": 0,
   "dead": 0
 }
