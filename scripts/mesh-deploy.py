@@ -50,7 +50,15 @@ def main():
             break
     report['subdomain_before'] = {'accounts_checked': len(accounts), 'found_subdomain': bool(subdomain)}
     if not chosen:
-        report.update({'ok': False, 'error': 'no account has a workers.dev subdomain',
+        aid = accounts[0]['id']
+        sc, sn = api(token, 'POST', f'/accounts/{aid}/workers/subdomain', data={'name': 'eon-mesh-host'})
+        nm = (sn.get('result') or {}).get('name') or ''
+        report['subdomain_create'] = {'status': sc, 'success': sn.get('success'),
+                                      'name': nm, 'errors': str(sn.get('errors'))[:200]}
+        if nm:
+            chosen, subdomain = aid, nm
+    if not chosen:
+        report.update({'ok': False, 'error': 'no account has a workers.dev subdomain and creation was not permitted',
                        'worker_deployed_in_first_account': True}); write(report); return 1
     aid = chosen
     source = (ROOT / 'mesh-worker' / 'worker.js').read_text(encoding='utf-8')
