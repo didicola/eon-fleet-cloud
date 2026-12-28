@@ -64,8 +64,14 @@ def main():
                        'worker_deployed_in_first_account': True}); write(report); return 1
     aid = chosen
     source = (ROOT / 'mesh-worker' / 'worker.js').read_text(encoding='utf-8')
+    bindings = []
+    dc, dj = api(token, 'GET', f'/accounts/{aid}/d1/database')
+    d1 = next((d for d in (dj.get('result') or []) if d.get('name') == 'eon_mesh'), None)
+    if dc == 200 and dj.get('success') and d1:
+        bindings.append({'type': 'd1', 'name': 'MESH_DB', 'id': d1.get('uuid') or d1.get('id')})
+    report['d1_binding'] = bool(bindings)
+    meta = json.dumps({'main_module': 'worker.js', 'compatibility_date': '2025-01-01', 'bindings': bindings})
     bd = '----EONMESH' + str(int(time.time()))
-    meta = json.dumps({'main_module': 'worker.js', 'compatibility_date': '2025-01-01'})
     raw = (f'--{bd}\r\nContent-Disposition: form-data; name="metadata"\r\n'
            f'Content-Type: application/json\r\n\r\n{meta}\r\n'
            f'--{bd}\r\nContent-Disposition: form-data; name="worker.js"; filename="worker.js"\r\n'
