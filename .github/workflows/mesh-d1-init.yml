@@ -1,0 +1,21 @@
+name: EON Mesh D1 Init (additive)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  d1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create additive D1 database and tables
+        env:
+          EON_CF_TOKEN: ${{ secrets.EON_CF_TOKEN }}
+        run: python3 scripts/mesh-d1-init.py
+      - name: Upload D1 report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eon-mesh-d1-report
+          path: scripts/mesh-d1-report.json
