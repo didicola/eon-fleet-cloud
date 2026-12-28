@@ -44,19 +44,21 @@ def main():
     chosen, subdomain = None, ''
     for a in accounts:
         c, s = api(token, 'GET', f"/accounts/{a['id']}/workers/subdomain")
-        nm = (s.get('result') or {}).get('name') or ''
+        nm = (s.get('result') or {}).get('subdomain') or (s.get('result') or {}).get('name') or ''
         if nm:
             chosen, subdomain = a['id'], nm
             break
     report['subdomain_before'] = {'accounts_checked': len(accounts), 'found_subdomain': bool(subdomain)}
     if not chosen:
-        aid = accounts[0]['id']
-        sc, sn = api(token, 'POST', f'/accounts/{aid}/workers/subdomain', data={'name': 'eon-mesh-host'})
-        nm = (sn.get('result') or {}).get('name') or ''
-        report['subdomain_create'] = {'status': sc, 'success': sn.get('success'),
-                                      'name': nm, 'errors': str(sn.get('errors'))[:200]}
-        if nm:
-            chosen, subdomain = aid, nm
+        for a in accounts[:5]:
+            aid = a['id']
+            sc, sn = api(token, 'PUT', f'/accounts/{aid}/workers/subdomain', data={'subdomain': 'eon-glue-mesh'})
+            nm = (sn.get('result') or {}).get('subdomain') or (sn.get('result') or {}).get('name') or ''
+            report['subdomain_create'] = {'status': sc, 'success': sn.get('success'),
+                                          'name': nm, 'errors': str(sn.get('errors'))[:200]}
+            if nm:
+                chosen, subdomain = aid, nm
+                break
     if not chosen:
         report.update({'ok': False, 'error': 'no account has a workers.dev subdomain and creation was not permitted',
                        'worker_deployed_in_first_account': True}); write(report); return 1
@@ -75,7 +77,7 @@ def main():
                        'errors': str(dep.get('errors'))[:200]}); write(report); return 1
     sc, sen = api(token, 'POST', f'/accounts/{aid}/workers/scripts/{NAME}/subdomain', data={'enabled': True})
     code2, sub2 = api(token, 'GET', f'/accounts/{aid}/workers/subdomain')
-    subdomain = (sub2.get('result') or {}).get('name') or subdomain
+    subdomain = (sub2.get('result') or {}).get('subdomain') or (sub2.get('result') or {}).get('name') or subdomain
     report['subdomain_enable'] = {'status': sc, 'success': sen.get('success'),
                                   'errors': str(sen.get('errors'))[:200],
                                   'recheck_status': code2, 'recheck_name': subdomain}
