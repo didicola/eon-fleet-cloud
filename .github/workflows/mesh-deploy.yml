@@ -1,0 +1,24 @@
+name: EON Mesh Worker Deploy (additive)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: eon-mesh-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy additive mesh worker
+        env:
+          EON_CF_TOKEN: ${{ secrets.EON_CF_TOKEN }}
+        run: python3 scripts/mesh-deploy.py
+      - name: Upload deploy report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eon-mesh-deploy-report
+          path: scripts/mesh-deploy-report.json
