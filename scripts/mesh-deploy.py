@@ -41,11 +41,18 @@ def main():
     accounts = j.get('result') or []
     if not accounts:
         report.update({'ok': False, 'error': 'no accounts visible'}); write(report); return 1
-    aid = accounts[0]['id']
-    code, sub = api(token, 'GET', f'/accounts/{aid}/workers/subdomain')
-    subdomain = (sub.get('result') or {}).get('name') or ''
-    report['subdomain_before'] = {'status': code, 'success': sub.get('success'), 'name': subdomain,
-                                  'errors': str(sub.get('errors'))[:200]}
+    chosen, subdomain = None, ''
+    for a in accounts:
+        c, s = api(token, 'GET', f"/accounts/{a['id']}/workers/subdomain")
+        nm = (s.get('result') or {}).get('name') or ''
+        if nm:
+            chosen, subdomain = a['id'], nm
+            break
+    report['subdomain_before'] = {'accounts_checked': len(accounts), 'found_subdomain': bool(subdomain)}
+    if not chosen:
+        report.update({'ok': False, 'error': 'no account has a workers.dev subdomain',
+                       'worker_deployed_in_first_account': True}); write(report); return 1
+    aid = chosen
     source = (ROOT / 'mesh-worker' / 'worker.js').read_text(encoding='utf-8')
     bd = '----EONMESH' + str(int(time.time()))
     meta = json.dumps({'main_module': 'worker.js', 'compatibility_date': '2025-01-01'})
