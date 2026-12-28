@@ -32,8 +32,9 @@ def main():
     accounts = (j.get('result') or []) if j.get('success') else []
     aid = None
     for a in accounts:
-        s2, j2 = api(token, 'GET', f"/accounts/{a['id']}/workers/scripts/eon-glue-mesh")
-        if s2 == 200 and j2.get('success'):
+        s2, j2 = api(token, 'GET', f"/accounts/{a['id']}/workers/scripts")
+        names = [x.get('id') for x in (j2.get('result') or []) if isinstance(x, dict)]
+        if s2 == 200 and j2.get('success') and 'eon-glue-mesh' in names:
             aid = a['id']; break
     if not aid:
         rep.update({'ok': False, 'error': 'mesh worker account not found'}); out(rep); return 1
