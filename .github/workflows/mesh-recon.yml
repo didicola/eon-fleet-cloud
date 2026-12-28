@@ -1,0 +1,16 @@
+name: EON Mesh Complete Recon (additive)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recon Neon + Cloudflare
+        env:
+          EON_CF_TOKEN: ${{ secrets.EON_CF_TOKEN }}
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+        run: python3 scripts/mesh-recon.py
