@@ -44,6 +44,8 @@ def main():
     aid = accounts[0]['id']
     code, sub = api(token, 'GET', f'/accounts/{aid}/workers/subdomain')
     subdomain = (sub.get('result') or {}).get('name') or ''
+    report['subdomain_before'] = {'status': code, 'success': sub.get('success'), 'name': subdomain,
+                                  'errors': str(sub.get('errors'))[:200]}
     source = (ROOT / 'mesh-worker' / 'worker.js').read_text(encoding='utf-8')
     bd = '----EONMESH' + str(int(time.time()))
     meta = json.dumps({'main_module': 'worker.js', 'compatibility_date': '2025-01-01'})
@@ -56,7 +58,13 @@ def main():
     if code not in (200, 201) or not dep.get('success'):
         report.update({'ok': False, 'error': 'worker PUT failed', 'status': code,
                        'errors': str(dep.get('errors'))[:200]}); write(report); return 1
-    api(token, 'POST', f'/accounts/{aid}/workers/scripts/{NAME}/subdomain', data={'enabled': True})
+    sc, sen = api(token, 'POST', f'/accounts/{aid}/workers/scripts/{NAME}/subdomain', data={'enabled': True})
+    code2, sub2 = api(token, 'GET', f'/accounts/{aid}/workers/subdomain')
+    subdomain = (sub2.get('result') or {}).get('name') or subdomain
+    report['subdomain_enable'] = {'status': sc, 'success': sen.get('success'),
+                                  'errors': str(sen.get('errors'))[:200],
+                                  'recheck_status': code2, 'recheck_name': subdomain}
+    report['worker_deployed'] = True
     endpoint = f'https://{NAME}.{subdomain}.workers.dev' if subdomain else ''
     hc, hbody = http('GET', endpoint + '/health', timeout=20) if endpoint else (0, '')
     try: hj = json.loads(hbody)
