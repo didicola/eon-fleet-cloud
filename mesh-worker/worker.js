@@ -51,6 +51,13 @@ function checkInvariants(t) {
     fail_closed_missing_receipt: !t.includes('MISSING_RECEIPT') || t.includes('FAIL_CLOSED'),
   };
 }
+async function loadPrinciples(env) {
+  if (!env || !env.MESH_DB) return [];
+  try {
+    const r = await env.MESH_DB.prepare('SELECT principle_id, text FROM mesh_principles').all();
+    return (r.results || []).map(x => ({ id: 'd1:' + x.principle_id, text: String(x.text || '') }));
+  } catch (_) { return []; }
+}
 async function claimDurable(env, id, agent, depends, now) {
   if (env && env.MESH_DB) {
     await env.MESH_DB.prepare('INSERT OR IGNORE INTO mesh_claims (claim_id, task_id, owner_agent, status, receipt_ref, created_at, closed_at) VALUES (?, ?, ?, ?, NULL, ?, NULL)')
@@ -71,7 +78,7 @@ async function doCoordination(env, body, now) {
   const base = { service: 'eon-glue-mesh', gate: 'T2_CLOSED', certification: 'NONE_DOOR_GATE_ONLY', clock: now };
   const id = String(body.task_id || '');
   const agent = body.owner_agent || 'unknown';
-  const context = rankTopK(body.task_text || '', SEED_ITEMS.concat(body.items || []), 5);
+  const context = rankTopK(body.task_text || '', SEED_ITEMS.concat(await loadPrinciples(env), body.items || []), 5);
   const claim = await claimDurable(env, id, agent, body.depends_on || [], now);
   let result = null;
   if (body.source_a && body.source_b) result = resolveDisagreement(body.source_a, body.source_b, body.checker, body.third_probes || []);
@@ -115,7 +122,7 @@ export default {
     }
     if (request.method !== 'POST') return json({ ...base, error: 'POST required' }, 405);
     let body = {}; try { body = await request.json(); } catch (_) { return json({ ...base, error: 'bad json' }, 400); }
-    if (p === '/linking') return json({ ...base, top5: rankTopK(body.task_text || '', SEED_ITEMS.concat(body.items || []), body.k || 5) });
+    if (p === '/linking') return json({ ...base, top5: rankTopK(body.task_text || '', SEED_ITEMS.concat(await loadPrinciples(env), body.items || []), body.k || 5) });
     if (p === '/verification') return json({ ...base, result: resolveDisagreement(body.source_a, body.source_b, body.checker, body.third_probes || []) });
     if (p === '/coordination') return json(await doCoordination(env, body, now()));
     return json({ ...base, error: 'not found' }, 404);
