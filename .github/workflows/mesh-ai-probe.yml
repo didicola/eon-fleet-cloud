@@ -1,0 +1,21 @@
+name: EON Workers AI Embeddings Probe (diagnostic, read-only)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe Workers AI embeddings availability
+        env:
+          EON_CF_TOKEN: ${{ secrets.EON_CF_TOKEN }}
+        run: python3 scripts/mesh-ai-probe.py
+      - name: Upload probe report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eon-ai-probe-report
+          path: scripts/mesh-ai-probe-report.json
