@@ -1,0 +1,21 @@
+name: EON Mesh Delta Protocol CONT-1588 (additive)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  delta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run 8-step pre-registered delta protocol
+        env:
+          EON_CF_TOKEN: ${{ secrets.EON_CF_TOKEN }}
+        run: python3 scripts/mesh-delta-protocol.py
+      - name: Upload delta report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eon-mesh-delta-report
+          path: scripts/mesh-delta-report.json
