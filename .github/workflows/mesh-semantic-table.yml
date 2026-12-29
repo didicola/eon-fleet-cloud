@@ -1,0 +1,21 @@
+name: EON One-Time Offline Semantic Comparison (diagnostic)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  table:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compute offline semantic comparison table
+        env:
+          EON_CF_TOKEN: ${{ secrets.EON_CF_TOKEN }}
+        run: python3 scripts/mesh-semantic-table.py
+      - name: Upload comparison report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eon-semantic-table-report
+          path: scripts/mesh-semantic-table-report.json
