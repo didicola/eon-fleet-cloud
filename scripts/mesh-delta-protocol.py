@@ -33,7 +33,9 @@ def sql(token, aid, dbid, statement):
 def call(task_id):
     body = json.dumps({'task_id': task_id, 'owner_agent': 'delta_protocol',
                        'task_text': TASK, 'depends_on': []}).encode()
-    req = urllib.request.Request(WORKER, data=body, headers={'Content-Type': 'application/json'}, method='POST')
+    req = urllib.request.Request(WORKER, data=body,
+                                 headers={'Content-Type': 'application/json', 'User-Agent': 'eon-mesh-delta/1.0',
+                                          'Accept': 'application/json'}, method='POST')
     with urllib.request.urlopen(req, timeout=30) as r:
         d = json.loads(r.read().decode('utf-8', 'replace'))
     ctx = d.get('context_top5') or []
